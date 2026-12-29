@@ -75,8 +75,8 @@ const routes = [
   {
     path: '/sales',
     name: 'sales',
-    component: () => import('../views/PlaceholderView.vue'),
-    meta: { requiresAuth: true, roles: ['super_admin', 'branch_cashier'], title: 'Riwayat Transaksi Penjualan', phase: 'Fase 7: Modul POS' },
+    component: () => import('../views/pos/SalesHistoryView.vue'),
+    meta: { requiresAuth: true, roles: ['super_admin', 'branch_cashier'], title: 'Riwayat Transaksi Penjualan' },
   },
 
   // Modul Laporan (Owner Only)

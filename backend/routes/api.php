@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BranchController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\PosController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\StockTransferController;
 use App\Http\Controllers\Api\UnitController;
@@ -68,6 +69,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/low-stock/{branchStock}', [AlertController::class, 'updateMinAlert'])
             ->middleware('role:super_admin,central_warehouse');
     });
+
+    // -------------------------------------------------------------
+    // FASE 7: MODUL POS (POINT OF SALE) KASIR CEPAT
+    // -------------------------------------------------------------
+    Route::prefix('pos')
+        ->middleware('role:super_admin,branch_cashier')
+        ->group(function () {
+            Route::get('/catalog', [PosController::class, 'catalog']);
+            Route::post('/transactions', [PosController::class, 'checkout']);
+            Route::get('/sales', [PosController::class, 'index']);
+            Route::get('/sales/{sale}', [PosController::class, 'show']);
+        });
 
     // -------------------------------------------------------------
     // VERIFIKASI RBAC TESTING

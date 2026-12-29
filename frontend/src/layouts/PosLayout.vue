@@ -2,18 +2,22 @@
   <div class="pos-layout-wrapper d-flex flex-column vh-100 overflow-hidden bg-light">
     <!-- Minimalist POS Header -->
     <header class="pos-header bg-white border-bottom shadow-sm px-4 py-2 d-flex justify-content-between align-items-center">
-      <div class="d-flex align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2 gap-sm-3">
         <router-link to="/dashboard" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
           <i class="mdi mdi-arrow-left"></i>
-          <span>Dashboard</span>
+          <span class="d-none d-sm-inline">Dashboard</span>
         </router-link>
-        <div class="d-flex align-items-center gap-2">
+        <router-link to="/sales" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1">
+          <i class="mdi mdi-receipt-text-outline"></i>
+          <span class="d-none d-sm-inline">Riwayat</span>
+        </router-link>
+        <div class="d-flex align-items-center gap-2 ms-1">
           <i class="mdi mdi-store fs-22 text-success"></i>
           <div>
-            <h6 class="mb-0 fw-bold fs-15 text-dark">
-              POS Kasir: {{ authStore.user?.branch?.name || 'Pusat' }}
+            <h6 class="mb-0 fw-bold fs-14 text-dark">
+              POS Kasir: {{ branchName || authStore.user?.branch?.name || 'Pilih Cabang' }}
             </h6>
-            <small class="text-muted">Kasir: {{ authStore.user?.name }}</small>
+            <small class="text-muted fs-11">Kasir: {{ authStore.user?.name }}</small>
           </div>
         </div>
       </div>
@@ -21,13 +25,13 @@
       <!-- Center: Shortcut Key Hints -->
       <div class="d-none d-lg-flex align-items-center gap-2">
         <span class="badge bg-secondary-subtle text-secondary border px-2 py-1 fs-12">
-          <kbd>F2</kbd> Cari Produk
+          <kbd>F2</kbd> Cari / Scan
         </span>
         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fs-12">
           <kbd>F8</kbd> Bayar
         </span>
         <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fs-12">
-          <kbd>ESC</kbd> Reset
+          <kbd>ESC</kbd> Tutup / Reset
         </span>
       </div>
 
@@ -35,7 +39,7 @@
       <div class="d-flex align-items-center gap-3">
         <div class="text-end d-none d-sm-block">
           <div class="fw-bold fs-15 text-primary">{{ currentTime }}</div>
-          <small class="text-muted">{{ currentDate }}</small>
+          <small class="text-muted fs-11">{{ currentDate }}</small>
         </div>
         <button class="btn btn-sm btn-outline-danger" @click="handleLogout" title="Keluar Kasir">
           <i class="mdi mdi-logout"></i>
@@ -53,10 +57,19 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAlertStore } from '../stores/alert';
 import { useAuthStore } from '../stores/auth';
+
+defineProps({
+  branchName: {
+    type: String,
+    default: '',
+  },
+});
 
 const router = useRouter();
 const authStore = useAuthStore();
+const alertStore = useAlertStore();
 
 const currentTime = ref('');
 const currentDate = ref('');
@@ -69,6 +82,7 @@ function updateTime() {
 }
 
 async function handleLogout() {
+  alertStore.reset();
   await authStore.logout();
   router.push('/login');
 }
