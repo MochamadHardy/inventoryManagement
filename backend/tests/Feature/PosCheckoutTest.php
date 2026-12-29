@@ -193,4 +193,37 @@ class PosCheckoutTest extends TestCase
             ->assertJsonPath('data.payment_method', 'qris');
         $this->assertEquals(0.00, (float) $res->json('data.change_amount'));
     }
+
+    public function test_receipt_pdf_renders_for_58mm_80mm_a4_and_enforces_branch_isolation(): void
+    {
+        $cashierJkt = User::where('email', 'kasir.jkt@pos.com')->firstOrFail();
+        $cashierBdg = User::where('email', 'kasir.bdg@pos.com')->firstOrFail();
+        $kabelVariant = ProductVariant::where('sku', 'CBL-TYPC-1M')->firstOrFail();
+
+        Sanctum::actingAs($cashierJkt);
+
+        $checkoutRes = $this->postJson('/api/pos/transactions', [
+            'paid_amount' => 30000,
+            'payment_method' => 'cash',
+            'items' => [
+                [
+                    'product_variant_id' => $kabelVariant->id,
+                    'quantity' => 1,
+                ],
+            ],
+        ])->assertStatus(201);
+
+        $saleId = $checkoutRes->json('data.id');
+
+        foreach (['58mm', '80mm', 'a4'] as $size) {
+            $pdfRes = $this->get("/api/pos/sales/{$saleId}/receipt-pdf?size={$size}");
+            $pdfRes->assertStatus(200);
+            $this->assertStringContainsString('application/pdf', (string) $pdfRes->headers->get('content-type'));
+            $this->assertStringStartsWith('%PDF-', $pdfRes->getContent());
+        }
+
+        // Kasir Bandung tidak boleh mencetak nota cabang Jakarta
+        Sanctum::actingAs($cashierBdg);
+        $this->getJson("/api/pos/sales/{$saleId}/receipt-pdf?size=80mm")->assertStatus(403);
+    }
 }

@@ -27,6 +27,9 @@
         <span class="badge bg-secondary-subtle text-secondary border px-2 py-1 fs-12">
           <kbd>F2</kbd> Cari / Scan
         </span>
+        <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 fs-12">
+          <kbd>F4</kbd> Kamera
+        </span>
         <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 fs-12">
           <kbd>F8</kbd> Bayar
         </span>

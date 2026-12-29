@@ -34,12 +34,14 @@ Designed for retail and distribution businesses operating a central warehouse al
 - **Reactive Notification Badges:** Shared Pinia `useAlertStore` with periodic polling displaying real-time badges in the Topbar notification dropdown, Sidebar, and Dashboard.
 - **1-Click Restock:** Directly pre-fills a new Stock Transfer modal from any low-stock alert row.
 
-### 5. Fast POS Cashier & Sales History
+### 5. Fast POS Cashier, Thermal Receipt & Barcode Scanner
 - Dedicated fullscreen cashier workspace (`PosLayout`) with real-time branch stock visibility.
-- **Keyboard Shortcuts:** `F2` (focus barcode/search input), `Enter` (auto-add exact barcode/SKU match), `F8` (open payment modal), and `ESC` (close modal/clear search).
+- **Keyboard Shortcuts:** `F2` (focus barcode/search input), `F4` (open camera scanner), `Enter` (auto-add exact barcode/SKU match), `F8` (open payment modal), and `ESC` (close modal/clear search).
+- **Dual Barcode Scanning:** Supports both hardware USB scanners (keyboard-wedge listener) and device webcam/phone camera scanning powered by **`html5-qrcode`** (EAN-13, Code 128, QR, plus image file fallback).
 - **Authoritative Server Pricing:** Automatically resolves unit conversion (`pcs` vs `lsn`) and wholesale tier pricing on both the Pinia cart preview and Laravel checkout controller.
 - **HPP & Profit Snapshot:** Records exact `hpp` cost and `profit` per `sale_item` at transaction time, deducts branch stock atomically with `lockForUpdate()`, and supports `cash` (with quick cash presets & automatic change), `qris`, `transfer`, and `debit`.
-- **Sales History (`/sales`):** Filterable invoice history with line-item detail modal.
+- **Thermal & PDF Receipt Printing:** Direct hidden-iframe thermal printing (`58mm` & `80mm`) with optional auto-print after checkout, plus server-rendered PDF receipts (`58mm`, `80mm`, `A4`) powered by **`barryvdh/laravel-dompdf`**.
+- **Sales History (`/sales`):** Filterable invoice history with line-item detail modal, thermal reprint, and PDF download.
 
 ---
 
@@ -47,8 +49,8 @@ Designed for retail and distribution businesses operating a central warehouse al
 
 | Layer | Technology |
 | :--- | :--- |
-| **Backend** | PHP 8.2+, Laravel 11, Laravel Sanctum, Form Request Validation, Eloquent ORM |
-| **Frontend** | Vue.js 3 (Composition API), Vite, Pinia, Vue Router 4, Axios, Bootstrap 5 |
+| **Backend** | PHP 8.2+, Laravel 11, Laravel Sanctum, Form Request Validation, Eloquent ORM, DomPDF |
+| **Frontend** | Vue.js 3 (Composition API), Vite, Pinia, Vue Router 4, Axios, Bootstrap 5, html5-qrcode |
 | **Database** | MySQL (Relational schema across 14 domain tables) |
 | **Testing** | PHPUnit Feature Tests (`DatabaseTransactions`), Vite Production Build |
 
@@ -174,6 +176,6 @@ npm run build
 - [x] **Phase 5:** Inter-branch stock transfers (`Pending` → `In Transit` → `Received`) & double-entry stock ledger
 - [x] **Phase 6:** Safety stock alerts, SQL aggregate summaries, reactive Topbar notifications & 1-click restock
 - [x] **Phase 7:** Fast POS cashier (`useCartStore`, keyboard shortcuts, multi-unit wholesale resolution, HPP snapshots) & sales history
-- [ ] **Phase 8:** Thermal receipt printing (58mm/80mm / PDF) & camera barcode scanner
+- [x] **Phase 8:** Thermal receipt printing (`58mm`/`80mm` & DomPDF `58mm`/`80mm`/`A4`) & camera/USB barcode scanner (`html5-qrcode`)
 - [ ] **Phase 9:** Revenue & gross profit (HPP vs Selling Price) reports with Excel export
 - [ ] **Phase 10:** Integrated live analytics dashboard per role (ApexCharts) & final UI polish

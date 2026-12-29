@@ -80,6 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/transactions', [PosController::class, 'checkout']);
             Route::get('/sales', [PosController::class, 'index']);
             Route::get('/sales/{sale}', [PosController::class, 'show']);
+            Route::get('/sales/{sale}/receipt-pdf', [PosController::class, 'receiptPdf']);
         });
 
     // -------------------------------------------------------------

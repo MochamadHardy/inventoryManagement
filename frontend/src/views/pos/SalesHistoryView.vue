@@ -201,14 +201,33 @@
                   {{ formatCurrency(s.total_profit) }}
                 </td>
                 <td class="text-center">
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-primary"
-                    @click="openDetail(s)"
-                    title="Lihat Rincian Nota"
-                  >
-                    <i class="mdi mdi-eye-outline me-1"></i> Detail
-                  </button>
+                  <div class="d-flex justify-content-center gap-1">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary"
+                      @click="openDetail(s)"
+                      title="Lihat Rincian Nota"
+                    >
+                      <i class="mdi mdi-eye-outline"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      @click="printThermalReceipt(s, '80mm')"
+                      title="Cetak Struk Thermal 80mm"
+                    >
+                      <i class="mdi mdi-printer-outline"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      @click="handlePdf(s, '80mm', false)"
+                      :disabled="pdfLoading"
+                      title="Buka Nota PDF (DomPDF)"
+                    >
+                      <i class="mdi mdi-file-pdf-box"></i>
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -323,8 +342,42 @@
             </div>
 
           </div>
-          <div class="modal-footer bg-light border-top py-2 px-4">
-            <button type="button" class="btn btn-light border" @click="showDetailModal = false">Tutup</button>
+          <div class="modal-footer bg-light border-top py-2 px-4 d-flex flex-wrap justify-content-between gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select class="form-select form-select-sm w-auto" v-model="pdfSize">
+                <option value="80mm">Thermal 80mm</option>
+                <option value="58mm">Thermal 58mm</option>
+                <option value="a4">Kertas A4 (PDF)</option>
+              </select>
+              <button
+                v-if="pdfSize !== 'a4'"
+                type="button"
+                class="btn btn-sm btn-primary d-flex align-items-center gap-1"
+                @click="printThermalReceipt(selectedSale, pdfSize)"
+              >
+                <i class="mdi mdi-printer-pos-outline"></i>
+                <span>Cetak Struk</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1"
+                :disabled="pdfLoading"
+                @click="handlePdf(selectedSale, pdfSize, false)"
+              >
+                <i class="mdi mdi-file-pdf-box"></i>
+                <span>Preview PDF</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
+                :disabled="pdfLoading"
+                @click="handlePdf(selectedSale, pdfSize, true)"
+              >
+                <i class="mdi mdi-download"></i>
+                <span>Unduh PDF</span>
+              </button>
+            </div>
+            <button type="button" class="btn btn-light border btn-sm" @click="showDetailModal = false">Tutup</button>
           </div>
         </div>
       </div>
@@ -338,6 +391,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import api from '../../api/axios';
 import AdminLayout from '../../layouts/AdminLayout.vue';
 import { useAuthStore } from '../../stores/auth';
+import { fetchReceiptPdf, printThermalReceipt } from '../../utils/receipt';
 
 const authStore = useAuthStore();
 
@@ -361,6 +415,20 @@ const filters = reactive({
 
 const showDetailModal = ref(false);
 const selectedSale = ref(null);
+const pdfSize = ref('80mm');
+const pdfLoading = ref(false);
+
+async function handlePdf(sale, size = '80mm', download = false) {
+  if (!sale) return;
+  pdfLoading.value = true;
+  try {
+    await fetchReceiptPdf(sale.id, sale.invoice_number, { size, download });
+  } catch (err) {
+    console.error('Gagal mencetak PDF nota:', err);
+  } finally {
+    pdfLoading.value = false;
+  }
+}
 
 const averageBasket = computed(() => {
   if (!summary.total_transactions) return 0;

@@ -33,6 +33,15 @@
                     <i class="mdi mdi-close"></i>
                   </button>
                   <button
+                    class="btn btn-outline-primary px-3 fw-semibold d-flex align-items-center gap-1"
+                    type="button"
+                    @click="openScannerModal"
+                    title="Buka Kamera Barcode Scanner (F4)"
+                  >
+                    <i class="mdi mdi-camera-outline fs-17"></i>
+                    <span class="d-none d-md-inline fs-13">Kamera</span>
+                  </button>
+                  <button
                     class="btn btn-primary px-3 fw-semibold"
                     type="button"
                     @click="fetchCatalog"
@@ -41,6 +50,12 @@
                   >
                     <i :class="['mdi mdi-refresh fs-16', loadingCatalog ? 'mdi-spin' : '']"></i>
                   </button>
+                </div>
+                <div class="d-flex align-items-center justify-content-between mt-1 px-1">
+                  <small class="text-muted fs-11">
+                    <i class="mdi mdi-usb-port text-success me-1"></i>
+                    Scanner USB (Keyboard-Wedge) aktif otomatis • Tekan <kbd>F4</kbd> untuk kamera
+                  </small>
                 </div>
               </div>
 
@@ -471,6 +486,29 @@
                 />
               </div>
 
+              <!-- Opsi Cetak Struk Otomatis -->
+              <div class="mt-3 p-2 px-3 bg-light rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="form-check form-switch mb-0">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="autoPrintSwitch"
+                    v-model="autoPrintReceipt"
+                  />
+                  <label class="form-check-label fs-12 fw-semibold" for="autoPrintSwitch">
+                    Auto-cetak struk setelah bayar
+                  </label>
+                </div>
+                <select
+                  class="form-select form-select-sm w-auto fs-12"
+                  v-model="receiptSize"
+                  title="Ukuran Kertas Struk"
+                >
+                  <option value="80mm">Thermal 80mm</option>
+                  <option value="58mm">Thermal 58mm</option>
+                </select>
+              </div>
+
               <div v-if="checkoutError" class="alert alert-danger py-2 px-3 mt-3 mb-0 fs-13">
                 {{ checkoutError }}
               </div>
@@ -491,7 +529,7 @@
       </div>
     </div>
 
-    <!-- MODAL 2: TRANSAKSI BERHASIL (RINGKASAN NOTA) -->
+    <!-- MODAL 2: TRANSAKSI BERHASIL (RINGKASAN & CETAK NOTA) -->
     <div v-if="showSuccessModal && lastSale" class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.55);">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-lg border-0 rounded-4">
@@ -533,6 +571,65 @@
               </div>
             </div>
 
+            <!-- Pilihan Ukuran & Tombol Cetak Nota / PDF -->
+            <div class="bg-light border rounded-3 p-2 mb-3">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2 px-1">
+                <small class="fw-semibold text-muted fs-12">Format Cetak Nota:</small>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button
+                    type="button"
+                    :class="['btn', receiptSize === '58mm' ? 'btn-primary' : 'btn-outline-secondary']"
+                    @click="receiptSize = '58mm'"
+                  >
+                    58mm
+                  </button>
+                  <button
+                    type="button"
+                    :class="['btn', receiptSize === '80mm' ? 'btn-primary' : 'btn-outline-secondary']"
+                    @click="receiptSize = '80mm'"
+                  >
+                    80mm
+                  </button>
+                  <button
+                    type="button"
+                    :class="['btn', receiptSize === 'a4' ? 'btn-primary' : 'btn-outline-secondary']"
+                    @click="receiptSize = 'a4'"
+                  >
+                    A4 (PDF)
+                  </button>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <button
+                  v-if="receiptSize !== 'a4'"
+                  type="button"
+                  class="btn btn-sm btn-primary d-flex align-items-center gap-1"
+                  @click="handlePrintThermal(lastSale)"
+                >
+                  <i class="mdi mdi-printer-pos-outline fs-15"></i>
+                  <span>Cetak Struk ({{ receiptSize }})</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1"
+                  :disabled="pdfLoading"
+                  @click="handlePdfReceipt(lastSale, false)"
+                >
+                  <i class="mdi mdi-file-pdf-box fs-15"></i>
+                  <span>Preview PDF</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
+                  :disabled="pdfLoading"
+                  @click="handlePdfReceipt(lastSale, true)"
+                >
+                  <i class="mdi mdi-download fs-15"></i>
+                  <span>Unduh PDF</span>
+                </button>
+              </div>
+            </div>
+
             <div class="d-flex gap-2 justify-content-center">
               <router-link to="/sales" class="btn btn-outline-primary">
                 <i class="mdi mdi-receipt-text-outline me-1"></i> Riwayat Nota
@@ -551,16 +648,26 @@
       </div>
     </div>
 
+    <!-- MODAL 3: KAMERA BARCODE SCANNER (HTML5-QRCODE) -->
+    <BarcodeScannerModal
+      :show="showScannerModal"
+      @close="closeScannerModal"
+      @detected="handleCameraDetected"
+    />
+
   </PosLayout>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import api from '../../api/axios';
+import BarcodeScannerModal from '../../components/pos/BarcodeScannerModal.vue';
+import { useUsbBarcodeScanner } from '../../composables/useUsbBarcodeScanner';
 import PosLayout from '../../layouts/PosLayout.vue';
 import { useAlertStore } from '../../stores/alert';
 import { useAuthStore } from '../../stores/auth';
 import { useCartStore } from '../../stores/cart';
+import { fetchReceiptPdf, printThermalReceipt } from '../../utils/receipt';
 
 const authStore = useAuthStore();
 const cartStore = useCartStore();
@@ -580,8 +687,22 @@ const toastType = ref('success');
 
 const showPaymentModal = ref(false);
 const showSuccessModal = ref(false);
+const showScannerModal = ref(false);
 const checkoutError = ref('');
 const lastSale = ref(null);
+const pdfLoading = ref(false);
+
+const receiptSize = ref(localStorage.getItem('pos_receipt_size') || '80mm');
+const autoPrintReceipt = ref(localStorage.getItem('pos_auto_print') === 'true');
+
+watch(receiptSize, (val) => localStorage.setItem('pos_receipt_size', val));
+watch(autoPrintReceipt, (val) => localStorage.setItem('pos_auto_print', String(val)));
+
+// USB Hardware Barcode Scanner Listener (ketika kursor sedang tidak di input text)
+useUsbBarcodeScanner({
+  onScan: (code) => processBarcodeScan(code, { clearSearch: false }),
+  isSuspended: () => showPaymentModal.value || showSuccessModal.value || showScannerModal.value,
+});
 
 const searchInputRef = ref(null);
 const cashInputRef = ref(null);
@@ -691,8 +812,8 @@ function handleAddVariant(variant) {
   }
 }
 
-function handleBarcodeOrSearchEnter() {
-  const kw = searchQuery.value.trim().toLowerCase();
+function processBarcodeScan(rawCode, { clearSearch = true, allowFilteredFallback = false } = {}) {
+  const kw = String(rawCode || '').trim().toLowerCase();
   if (!kw) return;
 
   // Prioritaskan kecocokan exact barcode atau exact SKU
@@ -702,22 +823,39 @@ function handleBarcodeOrSearchEnter() {
       (v.sku && v.sku.toLowerCase() === kw)
   );
 
-  if (!matched && filteredVariants.value.length === 1) {
+  if (!matched && allowFilteredFallback && filteredVariants.value.length === 1) {
     matched = filteredVariants.value[0];
   }
 
   if (matched) {
     const result = cartStore.addVariant(matched);
     if (result.success) {
-      showToast(`Ditambahkan: ${matched.product?.name} (${matched.variant_name})`, 'success');
-      searchQuery.value = '';
+      showToast(`Scan berhasil: ${matched.product?.name} (${matched.variant_name})`, 'success');
+      if (clearSearch) searchQuery.value = '';
     } else {
       showToast(result.message, 'warning');
-      searchInputRef.value?.select();
+      if (clearSearch) searchInputRef.value?.select();
     }
   } else {
-    showToast(`Produk dengan kode/nama "${searchQuery.value}" tidak cocok atau masih lebih dari 1 hasil.`, 'warning');
+    showToast(`Barcode / SKU "${rawCode}" tidak ditemukan di katalog cabang.`, 'warning');
   }
+}
+
+function handleBarcodeOrSearchEnter() {
+  processBarcodeScan(searchQuery.value, { clearSearch: true, allowFilteredFallback: true });
+}
+
+function openScannerModal() {
+  showScannerModal.value = true;
+}
+
+function closeScannerModal() {
+  showScannerModal.value = false;
+  nextTick(() => searchInputRef.value?.focus());
+}
+
+function handleCameraDetected(code) {
+  processBarcodeScan(code, { clearSearch: false, allowFilteredFallback: false });
 }
 
 function clearSearch() {
@@ -798,10 +936,35 @@ async function submitTransaction() {
     fetchCatalog();
     alertStore.fetchSummaryPreview();
 
+    if (autoPrintReceipt.value) {
+      const thermalSize = receiptSize.value === '58mm' ? '58mm' : '80mm';
+      printThermalReceipt(result.data, thermalSize);
+    }
+
     await nextTick();
     newTxBtnRef.value?.focus();
   } else {
     checkoutError.value = result.message;
+  }
+}
+
+function handlePrintThermal(sale) {
+  const thermalSize = receiptSize.value === '58mm' ? '58mm' : '80mm';
+  printThermalReceipt(sale, thermalSize);
+}
+
+async function handlePdfReceipt(sale, download = false) {
+  if (!sale) return;
+  pdfLoading.value = true;
+  try {
+    await fetchReceiptPdf(sale.id, sale.invoice_number, {
+      size: receiptSize.value,
+      download,
+    });
+  } catch (err) {
+    showToast('Gagal menghasilkan PDF nota transaksi.', 'danger');
+  } finally {
+    pdfLoading.value = false;
   }
 }
 
@@ -814,17 +977,25 @@ function closeSuccessModal() {
 function handleGlobalKeydown(event) {
   if (event.key === 'F2') {
     event.preventDefault();
-    if (!showPaymentModal.value && !showSuccessModal.value) {
+    if (!showPaymentModal.value && !showSuccessModal.value && !showScannerModal.value) {
       searchInputRef.value?.focus();
       searchInputRef.value?.select();
     }
+  } else if (event.key === 'F4') {
+    event.preventDefault();
+    if (!showPaymentModal.value && !showSuccessModal.value) {
+      showScannerModal.value ? closeScannerModal() : openScannerModal();
+    }
   } else if (event.key === 'F8') {
     event.preventDefault();
-    if (!showPaymentModal.value && !showSuccessModal.value && cartStore.items.length > 0) {
+    if (!showPaymentModal.value && !showSuccessModal.value && !showScannerModal.value && cartStore.items.length > 0) {
       openPaymentModal();
     }
   } else if (event.key === 'Escape') {
-    if (showPaymentModal.value) {
+    if (showScannerModal.value) {
+      event.preventDefault();
+      closeScannerModal();
+    } else if (showPaymentModal.value) {
       event.preventDefault();
       closePaymentModal();
     } else if (showSuccessModal.value) {

@@ -10,8 +10,10 @@ use App\Models\ProductVariant;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\StockMovement;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -467,5 +469,47 @@ class PosController extends Controller
             'status' => 'success',
             'data' => $sale->load(['branch', 'cashier', 'items.variant.product', 'items.unit']),
         ]);
+    }
+
+    /**
+     * Generate receipt PDF using DomPDF for 58mm, 80mm thermal paper, or A4.
+     */
+    public function receiptPdf(Request $request, Sale $sale): Response|JsonResponse
+    {
+        $user = $request->user();
+        if ($user->role === 'branch_cashier' && (int) $sale->branch_id !== (int) $user->branch_id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Anda tidak memiliki akses mencetak nota transaksi cabang lain.',
+            ], 403);
+        }
+
+        $sale->load(['branch', 'cashier', 'items.variant.product', 'items.unit']);
+
+        $size = $request->query('size', '80mm');
+        if (! in_array($size, ['58mm', '80mm', 'a4'], true)) {
+            $size = '80mm';
+        }
+
+        $pdf = Pdf::loadView('pdf.receipt', [
+            'sale' => $sale,
+            'size' => $size,
+        ]);
+
+        if ($size === 'a4') {
+            $pdf->setPaper('a4', 'portrait');
+        } else {
+            // 1 mm = 2.83465 pt
+            $widthPt = $size === '58mm' ? 164.41 : 226.77;
+            $itemRowHeight = $size === '58mm' ? 54 : 46;
+            $heightPt = max(340, 270 + ($sale->items->count() * $itemRowHeight));
+            $pdf->setPaper([0, 0, $widthPt, $heightPt], 'portrait');
+        }
+
+        $filename = "nota-{$sale->invoice_number}-{$size}.pdf";
+
+        return $request->boolean('download')
+            ? $pdf->download($filename)
+            : $pdf->stream($filename);
     }
 }
