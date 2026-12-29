@@ -64,6 +64,12 @@
             <router-link to="/alerts/low-stock" class="nav-link menu-link" active-class="active">
               <i class="mdi mdi-alert-octagon-outline fs-18 me-2 text-warning"></i>
               <span>Alert Stok Menipis</span>
+              <span
+                v-if="alertStore.totalAlerts > 0"
+                class="badge rounded-pill bg-danger ms-auto fs-10"
+              >
+                {{ alertStore.totalAlerts > 99 ? '99+' : alertStore.totalAlerts }}
+              </span>
             </router-link>
           </li>
           <li v-if="authStore.isSuperAdmin || authStore.isCentralWarehouse" class="nav-item">
@@ -131,9 +137,11 @@
 </template>
 
 <script setup>
+import { useAlertStore } from '../../stores/alert';
 import { useAuthStore } from '../../stores/auth';
 
 const authStore = useAuthStore();
+const alertStore = useAlertStore();
 </script>
 
 <style scoped>

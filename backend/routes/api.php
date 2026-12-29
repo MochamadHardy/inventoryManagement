@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BranchController;
 use App\Http\Controllers\Api\CategoryController;
@@ -34,7 +35,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // -------------------------------------------------------------
     // FASE 4: MASTER DATA ENDPOINTS
     // -------------------------------------------------------------
-    Route::apiResource('branches', BranchController::class)->middleware('role:super_admin');
+    // Daftar cabang dibutuhkan oleh seluruh user terautentikasi untuk filter & form mutasi
+    Route::get('branches', [BranchController::class, 'index']);
+    Route::apiResource('branches', BranchController::class)
+        ->except(['index'])
+        ->middleware('role:super_admin');
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('units', UnitController::class);
     Route::apiResource('products', ProductController::class);
@@ -53,6 +58,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/{id}', [StockTransferController::class, 'show']);
         Route::post('/{id}/send', [StockTransferController::class, 'send']);
         Route::post('/{id}/receive', [StockTransferController::class, 'receive']);
+    });
+
+    // -------------------------------------------------------------
+    // FASE 6: SAFETY STOCK ALERTS & PERINGATAN STOK MENIPIS
+    // -------------------------------------------------------------
+    Route::prefix('alerts')->group(function () {
+        Route::get('/low-stock', [AlertController::class, 'lowStock']);
+        Route::patch('/low-stock/{branchStock}', [AlertController::class, 'updateMinAlert'])
+            ->middleware('role:super_admin,central_warehouse');
     });
 
     // -------------------------------------------------------------

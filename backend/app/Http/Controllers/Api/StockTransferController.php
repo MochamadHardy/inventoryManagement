@@ -93,8 +93,9 @@ class StockTransferController extends Controller
                 ]);
             }
 
-            // Jika opsi auto_send aktif (misal Gudang langsung mengirim fisik barang saat membuat dokumen)
-            if (! empty($validated['auto_send'])) {
+            // Jika opsi auto_send aktif dan user berwenang mengirim dari cabang asal
+            $canAutoSend = $user->role === 'super_admin' || (int) $user->branch_id === (int) $validated['from_branch_id'];
+            if (! empty($validated['auto_send']) && $canAutoSend) {
                 $this->executeSend($transfer, $user);
             }
 

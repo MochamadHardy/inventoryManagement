@@ -78,22 +78,34 @@
 
       <!-- Card 3: Alert Stok Rendah -->
       <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card card-animate border-0 shadow-sm rounded-3 h-100">
-          <div class="card-body">
-            <div class="d-flex align-items-center justify-content-between">
-              <div>
-                <p class="text-uppercase fw-semibold text-muted text-truncate mb-2 fs-12">Safety Stock Alert</p>
-                <h4 class="fs-22 fw-bold mb-0 text-danger">3 Item</h4>
-                <small class="text-danger fs-11"><i class="mdi mdi-alert-circle me-1"></i>Cabang Bandung (&le; 10 pcs)</small>
-              </div>
-              <div class="avatar-sm flex-shrink-0">
-                <span class="avatar-title bg-danger-subtle text-danger rounded-circle fs-20 p-3">
-                  <i class="mdi mdi-alert-octagon-outline"></i>
-                </span>
+        <router-link to="/alerts/low-stock" class="text-decoration-none">
+          <div class="card card-animate border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <p class="text-uppercase fw-semibold text-muted text-truncate mb-2 fs-12">Safety Stock Alert</p>
+                  <h4 :class="['fs-22 fw-bold mb-0', alertStore.totalAlerts > 0 ? 'text-danger' : 'text-success']">
+                    {{ alertStore.totalAlerts }} Item
+                  </h4>
+                  <small :class="['fs-11', alertStore.totalAlerts > 0 ? 'text-danger' : 'text-success']">
+                    <i :class="['mdi me-1', alertStore.totalAlerts > 0 ? 'mdi-alert-circle' : 'mdi-check-circle']"></i>
+                    {{ alertStore.totalAlerts > 0 ? `${alertStore.outOfStockCount} habis • ${alertStore.criticalCount} menipis` : 'Semua stok aman' }}
+                  </small>
+                </div>
+                <div class="avatar-sm flex-shrink-0">
+                  <span
+                    :class="[
+                      'avatar-title rounded-circle fs-20 p-3',
+                      alertStore.totalAlerts > 0 ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'
+                    ]"
+                  >
+                    <i class="mdi mdi-alert-octagon-outline"></i>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </router-link>
       </div>
 
       <!-- Card 4: Status Sistem -->
@@ -209,9 +221,11 @@
 import { ref } from 'vue';
 import api from '../../api/axios';
 import AdminLayout from '../../layouts/AdminLayout.vue';
+import { useAlertStore } from '../../stores/alert';
 import { useAuthStore } from '../../stores/auth';
 
 const authStore = useAuthStore();
+const alertStore = useAlertStore();
 const isTesting = ref(false);
 const testResult = ref(null);
 

@@ -61,8 +61,8 @@ const routes = [
   {
     path: '/alerts/low-stock',
     name: 'alerts-low-stock',
-    component: () => import('../views/PlaceholderView.vue'),
-    meta: { requiresAuth: true, title: 'Peringatan Stok Menipis (Safety Stock)', phase: 'Fase 6: Safety Stock Alert' },
+    component: () => import('../views/inventory/LowStockAlertsView.vue'),
+    meta: { requiresAuth: true, title: 'Peringatan Stok Menipis (Safety Stock)' },
   },
   {
     path: '/stock-movements',

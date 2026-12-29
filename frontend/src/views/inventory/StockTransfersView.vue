@@ -401,7 +401,7 @@
                 </table>
               </div>
 
-              <div class="form-check form-switch">
+              <div v-if="!authStore.isBranchCashier" class="form-check form-switch">
                 <input
                   class="form-check-input"
                   type="checkbox"
@@ -411,6 +411,10 @@
                 <label class="form-check-label fw-semibold" for="autoSendSwitch">
                   Langsung ubah status menjadi "In Transit" (Barang fisik langsung dikirim hari ini)
                 </label>
+              </div>
+              <div v-else class="alert alert-info py-2 px-3 mb-0 fs-12">
+                <i class="mdi mdi-information-outline me-1"></i>
+                Pengajuan akan dibuat dengan status <strong>Pending</strong> dan menunggu persetujuan pengiriman dari Gudang Pusat.
               </div>
 
             </div>
@@ -431,11 +435,16 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import api from '../../api/axios';
 import AdminLayout from '../../layouts/AdminLayout.vue';
+import { useAlertStore } from '../../stores/alert';
 import { useAuthStore } from '../../stores/auth';
 
+const route = useRoute();
+const router = useRouter();
 const authStore = useAuthStore();
+const alertStore = useAlertStore();
 
 const transfers = ref([]);
 const branches = ref([]);
@@ -548,7 +557,7 @@ function openCreateModal() {
   transferForm.to_branch_id = defaultReceiver?.id || null;
   transferForm.transfer_date = new Date().toISOString().split('T')[0];
   transferForm.notes = '';
-  transferForm.auto_send = true;
+  transferForm.auto_send = !authStore.isBranchCashier;
 
   transferForm.items = [
     {
@@ -588,6 +597,7 @@ async function saveTransfer() {
     showAlert('Surat jalan mutasi baru berhasil diterbitkan.', 'success');
     showCreateModal.value = false;
     fetchTransfers();
+    alertStore.fetchSummaryPreview();
   } catch (err) {
     showAlert(err.response?.data?.message || 'Gagal menerbitkan surat jalan.', 'danger');
   } finally {
@@ -617,6 +627,7 @@ async function sendTransfer(t) {
     showAlert(`Barang untuk ${t.transfer_number} resmi dikirim (Status: In Transit).`, 'success');
     showDetailModal.value = false;
     fetchTransfers();
+    alertStore.fetchSummaryPreview();
   } catch (err) {
     showAlert(err.response?.data?.message || 'Gagal mengubah status transfer.', 'danger');
   }
@@ -629,6 +640,7 @@ async function receiveTransfer(t) {
     showAlert(`Barang untuk ${t.transfer_number} berhasil diterima dan dicatat di inventaris cabang.`, 'success');
     showDetailModal.value = false;
     fetchTransfers();
+    alertStore.fetchSummaryPreview();
   } catch (err) {
     showAlert(err.response?.data?.message || 'Gagal mengonfirmasi penerimaan barang.', 'danger');
   }
@@ -648,8 +660,42 @@ function showAlert(msg, type = 'success') {
   }, 4500);
 }
 
-onMounted(() => {
+function initRestockFromQuery() {
+  const variantId = Number(route.query.restock_variant || 0);
+  const targetBranchId = Number(route.query.target_branch || 0);
+  const requestedQty = Number(route.query.qty || 10);
+
+  if (!variantId || !targetBranchId) return;
+
+  const centralBranch = branches.value.find(b => b.is_central_warehouse)
+    || branches.value.find(b => Number(b.id) !== targetBranchId);
+
+  if (!centralBranch || Number(centralBranch.id) === targetBranchId) return;
+
+  transferForm.from_branch_id = centralBranch.id;
+  transferForm.to_branch_id = targetBranchId;
+  transferForm.transfer_date = new Date().toISOString().split('T')[0];
+  transferForm.notes = 'Permintaan restock otomatis dari Safety Stock Alert';
+  transferForm.auto_send = !authStore.isBranchCashier;
+  transferForm.items = [
+    {
+      product_variant_id: variantId,
+      quantity: requestedQty > 0 ? requestedQty : 10,
+      availableStock: 0,
+      notes: 'Restock stok menipis',
+    },
+  ];
+
+  fetchSenderStocks(transferForm.from_branch_id);
+  showCreateModal.value = true;
+
+  // Bersihkan query URL setelah form restock terbuka
+  router.replace({ path: '/transfers', query: {} });
+}
+
+onMounted(async () => {
   fetchTransfers();
-  fetchDependencies();
+  await fetchDependencies();
+  initRestockFromQuery();
 });
 </script>

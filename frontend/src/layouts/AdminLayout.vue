@@ -27,10 +27,13 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import Footer from '../components/layout/Footer.vue';
 import Sidebar from '../components/layout/Sidebar.vue';
 import Topbar from '../components/layout/Topbar.vue';
+import { useAlertStore } from '../stores/alert';
+
+const alertStore = useAlertStore();
 
 const mobileSidebarOpen = ref(false);
 const sidebarCollapsed = ref(false);
@@ -51,6 +54,13 @@ onMounted(() => {
   document.documentElement.setAttribute('data-topbar', 'light');
   document.documentElement.setAttribute('data-sidebar', 'light');
   document.documentElement.setAttribute('data-sidebar-size', 'lg');
+
+  // Sinkronkan alert stok menipis & aktifkan polling tiap 60 detik
+  alertStore.startPolling(60000);
+});
+
+onUnmounted(() => {
+  alertStore.stopPolling();
 });
 </script>
 
