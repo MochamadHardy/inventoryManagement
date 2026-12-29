@@ -177,7 +177,7 @@ npm run build
 ```
 
 ---
-
+<!-- 
 ## Roadmap Status
 
 - [x] **Phase 0–1:** Project scaffolding, relational ERD, migrations & seeders
@@ -188,4 +188,4 @@ npm run build
 - [x] **Phase 7:** Fast POS cashier (`useCartStore`, keyboard shortcuts, multi-unit wholesale resolution, HPP snapshots) & sales history
 - [x] **Phase 8:** Thermal receipt printing (`58mm`/`80mm` & DomPDF `58mm`/`80mm`/`A4`) & camera/USB barcode scanner (`html5-qrcode`)
 - [x] **Phase 9:** Revenue & gross profit (HPP vs Selling Price) reports with 3-sheet `.xlsx` Excel export (`maatwebsite/excel`)
-- [x] **Phase 10:** Integrated live analytics dashboard per role (ApexCharts), staff CRUD (`/users`), & full automated feature tests
+- [x] **Phase 10:** Integrated live analytics dashboard per role (ApexCharts), staff CRUD (`/users`), & full automated feature tests -->
