@@ -4,12 +4,14 @@ use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BranchController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\PosController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StockTransferController;
 use App\Http\Controllers\Api\UnitController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -94,6 +96,12 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/profit-loss', [ReportController::class, 'profitLoss']);
             Route::get('/export/excel', [ReportController::class, 'exportExcel']);
         });
+
+    // -------------------------------------------------------------
+    // FASE 10: LIVE DASHBOARD PER ROLE & MANAJEMEN PENGGUNA
+    // -------------------------------------------------------------
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::apiResource('users', UserController::class)->middleware('role:super_admin');
 
     // -------------------------------------------------------------
     // VERIFIKASI RBAC TESTING

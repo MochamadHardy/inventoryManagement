@@ -48,6 +48,10 @@ Designed for retail and distribution businesses operating a central warehouse al
 - **Gross Profit Analysis (`/reports/profit-loss`):** Accurate net revenue vs. snapshot HPP cost reconciliation, profit margin percentages, branch profitability comparison, and per-variant profit rankings.
 - **Multi-Sheet Excel Export (`.xlsx`):** Styled 3-sheet workbooks (*Ringkasan & Cabang*, *Rincian Transaksi*, *Rincian Item & HPP*) generated via **`maatwebsite/excel`**.
 
+### 7. Role-Tailored Live Dashboards & User Management
+- **Dynamic Role Dashboards (`/dashboard`):** Separate real-time KPI cards, 7-day sales/profit trends, and warehouse stock health visualizations powered by **ApexCharts** for Super Admin, Central Warehouse, and Branch Cashier roles.
+- **Staff & Role Management (`/users`):** Super Admin CRUD interface to create/manage warehouse staff and branch cashiers with branch assignment and account activation controls.
+
 ---
 
 ## Tech Stack
@@ -55,7 +59,7 @@ Designed for retail and distribution businesses operating a central warehouse al
 | Layer | Technology |
 | :--- | :--- |
 | **Backend** | PHP 8.2+, Laravel 11, Laravel Sanctum, Form Request Validation, Eloquent ORM, DomPDF, Laravel Excel |
-| **Frontend** | Vue.js 3 (Composition API), Vite, Pinia, Vue Router 4, Axios, Bootstrap 5, html5-qrcode |
+| **Frontend** | Vue.js 3 (Composition API), Vite, Pinia, Vue Router 4, Axios, Bootstrap 5, ApexCharts, html5-qrcode |
 | **Database** | MySQL (Relational schema across 14 domain tables) |
 | **Testing** | PHPUnit Feature Tests (`DatabaseTransactions`), Vite Production Build |
 
@@ -162,8 +166,9 @@ All seeded accounts share the default password: `password123`
 ### Backend Feature Tests
 ```bash
 cd backend
-php artisan test --filter=PosCheckoutTest
+php artisan test
 ```
+*(Runs Feature Tests including `PosCheckoutTest`, `ReportAndExcelTest`, and `DashboardAndUserTest` using database transactions.)*
 
 ### Frontend Production Build
 ```bash
@@ -183,4 +188,4 @@ npm run build
 - [x] **Phase 7:** Fast POS cashier (`useCartStore`, keyboard shortcuts, multi-unit wholesale resolution, HPP snapshots) & sales history
 - [x] **Phase 8:** Thermal receipt printing (`58mm`/`80mm` & DomPDF `58mm`/`80mm`/`A4`) & camera/USB barcode scanner (`html5-qrcode`)
 - [x] **Phase 9:** Revenue & gross profit (HPP vs Selling Price) reports with 3-sheet `.xlsx` Excel export (`maatwebsite/excel`)
-- [ ] **Phase 10:** Integrated live analytics dashboard per role (ApexCharts) & final UI polish
+- [x] **Phase 10:** Integrated live analytics dashboard per role (ApexCharts), staff CRUD (`/users`), & full automated feature tests

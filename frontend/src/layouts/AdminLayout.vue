@@ -48,6 +48,15 @@ function toggleSidebar() {
   }
 }
 
+function handleResize() {
+  if (window.innerWidth < 992) {
+    document.documentElement.setAttribute('data-sidebar-size', 'lg');
+  } else {
+    mobileSidebarOpen.value = false;
+    document.documentElement.setAttribute('data-sidebar-size', sidebarCollapsed.value ? 'sm' : 'lg');
+  }
+}
+
 onMounted(() => {
   // Ensure default layout data attributes are present
   document.documentElement.setAttribute('data-layout', 'vertical');
@@ -55,16 +64,24 @@ onMounted(() => {
   document.documentElement.setAttribute('data-sidebar', 'light');
   document.documentElement.setAttribute('data-sidebar-size', 'lg');
 
+  window.addEventListener('resize', handleResize);
+
   // Sinkronkan alert stok menipis & aktifkan polling tiap 60 detik
   alertStore.startPolling(60000);
 });
 
 onUnmounted(() => {
+  window.removeEventListener('resize', handleResize);
+  document.documentElement.setAttribute('data-sidebar-size', 'lg');
   alertStore.stopPolling();
 });
 </script>
 
 <style scoped>
+:global(html[data-sidebar-size='sm']) {
+  min-height: 100% !important;
+}
+
 .vertical-overlay {
   position: fixed;
   top: 0;

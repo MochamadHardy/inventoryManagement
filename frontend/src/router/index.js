@@ -97,8 +97,8 @@ const routes = [
   {
     path: '/users',
     name: 'users',
-    component: () => import('../views/PlaceholderView.vue'),
-    meta: { requiresAuth: true, roles: ['super_admin'], title: 'Manajemen Pengguna & Karyawan', phase: 'Fase 2 & Fase 4' },
+    component: () => import('../views/master/UsersView.vue'),
+    meta: { requiresAuth: true, roles: ['super_admin'], title: 'Manajemen Pengguna & Karyawan' },
   },
 
   // Error Pages

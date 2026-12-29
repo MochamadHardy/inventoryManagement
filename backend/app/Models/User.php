@@ -63,6 +63,21 @@ class User extends Authenticatable
         return $this->hasMany(Sale::class, 'cashier_id');
     }
 
+    public function createdTransfers(): HasMany
+    {
+        return $this->hasMany(StockTransfer::class, 'created_by');
+    }
+
+    public function receivedTransfers(): HasMany
+    {
+        return $this->hasMany(StockTransfer::class, 'received_by');
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class, 'user_id');
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === 'super_admin';
