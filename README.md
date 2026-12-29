@@ -43,13 +43,18 @@ Designed for retail and distribution businesses operating a central warehouse al
 - **Thermal & PDF Receipt Printing:** Direct hidden-iframe thermal printing (`58mm` & `80mm`) with optional auto-print after checkout, plus server-rendered PDF receipts (`58mm`, `80mm`, `A4`) powered by **`barryvdh/laravel-dompdf`**.
 - **Sales History (`/sales`):** Filterable invoice history with line-item detail modal, thermal reprint, and PDF download.
 
+### 6. Sales Analytics, Gross Profit (HPP) & Excel Export
+- **Sales Revenue Reports (`/reports/sales`):** Daily & monthly SQL aggregations filterable by date range, branch, cashier, and payment method with branch contribution breakdown.
+- **Gross Profit Analysis (`/reports/profit-loss`):** Accurate net revenue vs. snapshot HPP cost reconciliation, profit margin percentages, branch profitability comparison, and per-variant profit rankings.
+- **Multi-Sheet Excel Export (`.xlsx`):** Styled 3-sheet workbooks (*Ringkasan & Cabang*, *Rincian Transaksi*, *Rincian Item & HPP*) generated via **`maatwebsite/excel`**.
+
 ---
 
 ## Tech Stack
 
 | Layer | Technology |
 | :--- | :--- |
-| **Backend** | PHP 8.2+, Laravel 11, Laravel Sanctum, Form Request Validation, Eloquent ORM, DomPDF |
+| **Backend** | PHP 8.2+, Laravel 11, Laravel Sanctum, Form Request Validation, Eloquent ORM, DomPDF, Laravel Excel |
 | **Frontend** | Vue.js 3 (Composition API), Vite, Pinia, Vue Router 4, Axios, Bootstrap 5, html5-qrcode |
 | **Database** | MySQL (Relational schema across 14 domain tables) |
 | **Testing** | PHPUnit Feature Tests (`DatabaseTransactions`), Vite Production Build |
@@ -177,5 +182,5 @@ npm run build
 - [x] **Phase 6:** Safety stock alerts, SQL aggregate summaries, reactive Topbar notifications & 1-click restock
 - [x] **Phase 7:** Fast POS cashier (`useCartStore`, keyboard shortcuts, multi-unit wholesale resolution, HPP snapshots) & sales history
 - [x] **Phase 8:** Thermal receipt printing (`58mm`/`80mm` & DomPDF `58mm`/`80mm`/`A4`) & camera/USB barcode scanner (`html5-qrcode`)
-- [ ] **Phase 9:** Revenue & gross profit (HPP vs Selling Price) reports with Excel export
+- [x] **Phase 9:** Revenue & gross profit (HPP vs Selling Price) reports with 3-sheet `.xlsx` Excel export (`maatwebsite/excel`)
 - [ ] **Phase 10:** Integrated live analytics dashboard per role (ApexCharts) & final UI polish

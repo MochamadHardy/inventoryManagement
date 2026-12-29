@@ -83,14 +83,14 @@ const routes = [
   {
     path: '/reports/sales',
     name: 'reports-sales',
-    component: () => import('../views/PlaceholderView.vue'),
-    meta: { requiresAuth: true, roles: ['super_admin'], title: 'Laporan Omzet Penjualan', phase: 'Fase 9: Laporan & Analitik' },
+    component: () => import('../views/reports/SalesReportView.vue'),
+    meta: { requiresAuth: true, roles: ['super_admin'], title: 'Laporan Omzet Penjualan' },
   },
   {
     path: '/reports/profit-loss',
     name: 'reports-profit-loss',
-    component: () => import('../views/PlaceholderView.vue'),
-    meta: { requiresAuth: true, roles: ['super_admin'], title: 'Analisis Laba Kotor (HPP vs Jual)', phase: 'Fase 9: Laporan & Analitik' },
+    component: () => import('../views/reports/ProfitLossReportView.vue'),
+    meta: { requiresAuth: true, roles: ['super_admin'], title: 'Analisis Laba Kotor (HPP vs Jual)' },
   },
 
   // Modul Pengguna

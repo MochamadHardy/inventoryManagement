@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\PosController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StockTransferController;
 use App\Http\Controllers\Api\UnitController;
 use Illuminate\Http\Request;
@@ -81,6 +82,17 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/sales', [PosController::class, 'index']);
             Route::get('/sales/{sale}', [PosController::class, 'show']);
             Route::get('/sales/{sale}/receipt-pdf', [PosController::class, 'receiptPdf']);
+        });
+
+    // -------------------------------------------------------------
+    // FASE 9: LAPORAN OMZET, LABA KOTOR HPP & EKSPOR EXCEL (OWNER)
+    // -------------------------------------------------------------
+    Route::prefix('reports')
+        ->middleware('role:super_admin')
+        ->group(function () {
+            Route::get('/sales', [ReportController::class, 'sales']);
+            Route::get('/profit-loss', [ReportController::class, 'profitLoss']);
+            Route::get('/export/excel', [ReportController::class, 'exportExcel']);
         });
 
     // -------------------------------------------------------------
